@@ -1,0 +1,46 @@
+[project]
+name = "docparser"
+version = "2.0.0"
+description = "Local document classification, ID-card extraction and parsing (native + OCR) with a Streamlit GUI"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pypdfium2>=4.30",
+    "pillow>=10.0",
+    "numpy>=1.24",
+    "requests>=2.31",
+    "pdfplumber>=0.11",
+    "pandas>=2.0",
+    "streamlit>=1.40",
+    # lightweight OCR for classification + ID cards (CPU, no GPU, no Ollama)
+    "rapidocr>=3.0",
+    "onnxruntime>=1.17",
+    # security gate
+    "pypdf>=5.0",
+    "psutil>=5.9",
+    "cryptography>=42",        # AES-encrypted PDFs (pypdf)
+]
+
+[project.optional-dependencies]
+# Primary native parser. Install with:  uv sync --extra docvortex
+# Without it the pipeline falls back to pdfplumber / pandas automatically.
+docvortex = ["docvortex"]
+# Password-protected .docx/.xlsx/.pptx (legacy Office encryption). Install with:  uv sync --extra office-crypto
+office-crypto = ["msoffcrypto-tool"]
+
+[project.scripts]
+docparse = "docparser.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8.0", "pikepdf>=9.0"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/docparser"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
